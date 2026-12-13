@@ -1,0 +1,434 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ENG._.DOCTOR</title>
+
+<script src="https://cdn.jsdelivr.net/npm/mathjs@13.2.0/lib/browser/math.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/algebrite@1.4.0/dist/algebrite.bundle-for-browser.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b1220;color:#fff;
+ font-family:Arial,sans-serif;padding-bottom:85px
+}
+header{
+ text-align:center;padding:19px 10px;
+ background:#101c30;border-bottom:1px solid #26364e;
+}
+header h1{margin:0;color:#38bdf8;letter-spacing:2px}
+header p{margin:6px 0 0;color:#94a3b8;font-size:11px}
+main{max-width:650px;margin:auto;padding:15px}
+.page{display:none}
+.page.active{display:block}
+.panel{
+ background:#172338;padding:17px;border-radius:16px;
+ margin-bottom:14px;border:1px solid #293c56;
+}
+h2{font-size:21px;color:#38bdf8;margin:4px 0 17px}
+h3{font-size:16px;color:#38bdf8}
+input,select{
+ width:100%;padding:14px;margin:7px 0;
+ border-radius:9px;border:1px solid #42546c;
+ background:#08111e;color:white;font-size:16px
+}
+button{
+ border:0;border-radius:10px;padding:14px 5px;
+ background:#293c56;color:white;font-size:16px;
+ cursor:pointer
+}
+button:active{opacity:.7}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.op{background:#075985}
+.special{background:#334155}
+.clear{background:#991b1b}
+.equal{background:#0284c7}
+.action{width:100%;background:#0369a1;margin-top:8px}
+.display{
+ background:#08111e;border-radius:12px;padding:18px;
+ min-height:95px;margin-bottom:13px;overflow-wrap:anywhere
+}
+#screen{text-align:right;font-size:26px;min-height:35px}
+#result{text-align:right;color:#38bdf8;margin-top:9px}
+.output{
+ background:#08111e;padding:14px;border-radius:9px;
+ min-height:45px;margin-top:10px;overflow-wrap:anywhere;
+ color:#67e8f9;line-height:1.6
+}
+.cardgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.homecard{
+ background:#1e304a;border:1px solid #354c68;
+ border-radius:13px;padding:19px 10px;text-align:center;
+ cursor:pointer
+}
+.homecard .emoji{font-size:27px}
+.homecard strong{display:block;margin-top:10px;color:#38bdf8}
+.homecard small{display:block;color:#94a3b8;margin-top:6px}
+nav{
+ position:fixed;bottom:0;left:0;width:100%;
+ background:#101c30;border-top:1px solid #293c56;
+ display:flex;justify-content:space-around;padding:9px 2px;
+ z-index:10
+}
+nav button{
+ background:transparent;padding:8px 4px;
+ color:#94a3b8;font-size:11px;flex:1;
+ display:flex;flex-direction:column;gap:5px;align-items:center
+}
+nav button span{font-size:20px}
+nav button.selected{color:#38bdf8}
+canvas{background:#fff;border-radius:10px;width:100%}
+footer{text-align:center;color:#94a3b8;padding:20px;font-size:13px}
+.note{font-size:12px;color:#94a3b8;line-height:1.6}
+hr{border:0;border-top:1px solid #293c56}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>ENG._.DOCTOR</h1>
+<p>ADVANCED SCIENTIFIC CALCULATOR</p>
+</header>
+
+<main>
+
+<!-- HOME -->
+<section id="home" class="page active">
+<div class="panel">
+<h2>Welcome to ENG._.DOCTOR</h2>
+<p style="color:#94a3b8">Your advanced mathematical workspace.</p>
+<div class="cardgrid">
+<div class="homecard" onclick="showPage('calculator')">
+<div class="emoji">🧮</div><strong>Calculator</strong>
+<small>Scientific calculations</small>
+</div>
+<div class="homecard" onclick="showPage('calculus')">
+<div class="emoji">∫</div><strong>Calculus</strong>
+<small>Derivative & Integral</small>
+</div>
+<div class="homecard" onclick="showPage('graph')">
+<div class="emoji">📈</div><strong>Graph</strong>
+<small>Function plotting</small>
+</div>
+<div class="homecard" onclick="showPage('equations')">
+<div class="emoji">x²</div><strong>Equations</strong>
+<small>Equation solver</small>
+</div>
+<div class="homecard" onclick="showPage('history')">
+<div class="emoji">🕘</div><strong>History</strong>
+<small>Calculation history</small>
+</div>
+<div class="homecard" onclick="showPage('settings')">
+<div class="emoji">⚙️</div><strong>Settings</strong>
+<small>App information</small>
+</div>
+</div>
+</div>
+</section>
+
+<!-- CALCULATOR -->
+<section id="calculator" class="page">
+<div class="panel">
+<h2>Scientific Calculator</h2>
+<div class="display">
+<div id="screen">0</div>
+<div id="result">= 0</div>
+</div>
+<div class="grid">
+<button class="clear" onclick="clearCalc()">AC</button>
+<button class="special" onclick="del()">DEL</button>
+<button class="special" onclick="add('%')">%</button>
+<button class="op" onclick="add('/')">÷</button>
+
+<button onclick="add('7')">7</button>
+<button onclick="add('8')">8</button>
+<button onclick="add('9')">9</button>
+<button class="op" onclick="add('*')">×</button>
+
+<button onclick="add('4')">4</button>
+<button onclick="add('5')">5</button>
+<button onclick="add('6')">6</button>
+<button class="op" onclick="add('-')">−</button>
+
+<button onclick="add('1')">1</button>
+<button onclick="add('2')">2</button>
+<button onclick="add('3')">3</button>
+<button class="op" onclick="add('+')">+</button>
+
+<button onclick="add('0')">0</button>
+<button onclick="add('.')">.</button>
+<button onclick="add('(')">(</button>
+<button onclick="add(')')">)</button>
+
+<button class="special" onclick="add('^')">xʸ</button>
+<button class="special" onclick="add('sqrt(')">√</button>
+<button class="special" onclick="add('pi')">π</button>
+<button class="equal" onclick="calculate()">=</button>
+
+<button class="special" onclick="add('sin(')">sin</button>
+<button class="special" onclick="add('cos(')">cos</button>
+<button class="special" onclick="add('tan(')">tan</button>
+<button class="special" onclick="add('log10(')">log</button>
+
+<button class="special" onclick="add('log(')">ln</button>
+<button class="special" onclick="add('abs(')">abs</button>
+<button class="special" onclick="add('exp(')">eˣ</button>
+<button class="special" onclick="add('!')">n!</button>
+</div>
+<p class="note">Trigonometric functions use degrees.</p>
+</div>
+</section>
+
+<!-- CALCULUS -->
+<section id="calculus" class="page">
+<div class="panel">
+<h2>Calculus</h2>
+<h3>Derivative | الاشتقاق</h3>
+<input id="func" placeholder="Enter f(x), e.g. x^3 + 2*x">
+<button class="action" onclick="differentiate()">Differentiate</button>
+<div id="diffResult" class="output">Result appears here</div>
+
+<hr>
+<h3>Indefinite Integral | التكامل غير المحدد</h3>
+<button class="action" onclick="integrate()">Integrate</button>
+<div id="intResult" class="output">Result appears here</div>
+
+<hr>
+<h3>Definite Integral | التكامل المحدد</h3>
+<input id="lower" type="number" placeholder="Lower bound">
+<input id="upper" type="number" placeholder="Upper bound">
+<button class="action" onclick="definiteIntegral()">Calculate</button>
+<div id="defResult" class="output">Result appears here</div>
+</div>
+</section>
+
+<!-- GRAPH -->
+<section id="graph" class="page">
+<div class="panel">
+<h2>Function Graph</h2>
+<input id="graphFunc" placeholder="Example: x^2 or sin(x)">
+<button class="action" onclick="drawGraph()">Draw Graph</button>
+<canvas id="graphCanvas"></canvas>
+<p class="note">Graph range: -10 to 10.</p>
+</div>
+</section>
+
+<!-- EQUATIONS -->
+<section id="equations" class="page">
+<div class="panel">
+<h2>Equation Solver</h2>
+<p style="color:#94a3b8">Solve f(x) = 0 numerically.</p>
+<input id="equation" placeholder="Example: x^2 - 4">
+<input id="guess" type="number" value="2" placeholder="Initial guess">
+<button class="action" onclick="solveEquation()">Solve</button>
+<div id="solveResult" class="output">Result appears here</div>
+</div>
+</section>
+
+<!-- HISTORY -->
+<section id="history" class="page">
+<div class="panel">
+<h2>Calculation History</h2>
+<div id="historyList" class="output">No calculations yet</div>
+<button class="action" onclick="clearHistory()">Clear History</button>
+</div>
+</section>
+
+<!-- SETTINGS -->
+<section id="settings" class="page">
+<div class="panel">
+<h2>Settings</h2>
+<h3>Application information</h3>
+<div class="output">
+ENG._.DOCTOR<br><br>
+Advanced Scientific Calculator<br><br>
+Version 2.0
+</div>
+<h3>Developer</h3>
+<div class="output">Developed by Abdo Ali El-Sayed</div>
+</div>
+</section>
+
+<footer>Developed by Abdo Ali El-Sayed</footer>
+</main>
+
+<nav>
+<button class="selected" data-page="home" onclick="showPage('home')">
+<span>⌂</span>Home
+</button>
+<button data-page="calculator" onclick="showPage('calculator')">
+<span>▦</span>Calc
+</button>
+<button data-page="calculus" onclick="showPage('calculus')">
+<span>∫</span>Calculus
+</button>
+<button data-page="graph" onclick="showPage('graph')">
+<span>⌁</span>Graph
+</button>
+<button data-page="history" onclick="showPage('history')">
+<span>◷</span>History
+</button>
+<button data-page="settings" onclick="showPage('settings')">
+<span>⚙</span>More
+</button>
+</nav>
+
+<script>
+let expression="";
+let historyItems=[];
+let chart=null;
+
+function showPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>{
+  b.classList.toggle('selected',b.dataset.page===id);
+ });
+ window.scrollTo(0,0);
+}
+
+function add(v){
+ expression+=v;
+ document.getElementById('screen').textContent=expression||"0";
+}
+function del(){
+ expression=expression.slice(0,-1);
+ document.getElementById('screen').textContent=expression||"0";
+}
+function clearCalc(){
+ expression="";
+ document.getElementById('screen').textContent="0";
+ document.getElementById('result').textContent="= 0";
+}
+function evaluate(s,x){
+ return math.evaluate(s,{
+  x:x,
+  sin:v=>Math.sin(v*Math.PI/180),
+  cos:v=>Math.cos(v*Math.PI/180),
+  tan:v=>Math.tan(v*Math.PI/180)
+ });
+}
+function record(s){
+ historyItems.unshift(s);
+ historyItems=historyItems.slice(0,50);
+ document.getElementById('historyList').innerHTML=
+ historyItems.map(v=>'<div>'+escapeHTML(v)+'</div><hr>').join('');
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;',
+ '"':'&quot;',"'":'&#39;'
+ })[c]);
+}
+function calculate(){
+ try{
+  let a=evaluate(expression);
+  document.getElementById('result').textContent="= "+math.format(a,{precision:12});
+  record(expression+" = "+math.format(a,{precision:12}));
+ }catch(e){
+  document.getElementById('result').textContent="Invalid expression";
+ }
+}
+function valid(s){
+ if(!s.trim()||!/^[0-9a-zA-Z_+\-*/^().,\s]+$/.test(s))
+  throw Error("Invalid expression");
+ return s;
+}
+function differentiate(){
+ try{
+  let f=valid(document.getElementById('func').value);
+  let a=Algebrite.run("diff("+f+",x)");
+  document.getElementById('diffResult').textContent="f'(x) = "+a;
+  record("Derivative: "+f+" = "+a);
+ }catch(e){
+  document.getElementById('diffResult').textContent=e.message;
+ }
+}
+function integrate(){
+ try{
+  let f=valid(document.getElementById('func').value);
+  let a=Algebrite.run("integral("+f+",x)");
+  document.getElementById('intResult').textContent="F(x) = "+a+" + C";
+  record("Integral: "+f+" = "+a+" + C");
+ }catch(e){
+  document.getElementById('intResult').textContent=e.message;
+ }
+}
+function definiteIntegral(){
+ try{
+  let f=document.getElementById('func').value;
+  let a=Number(document.getElementById('lower').value);
+  let b=Number(document.getElementById('upper').value);
+  if(!f||!Number.isFinite(a)||!Number.isFinite(b))throw Error("Enter function and bounds");
+  let n=10000,h=(b-a)/n;
+  let sum=evaluate(f,a)+evaluate(f,b);
+  for(let i=1;i<n;i++)sum+=(i%2?4:2)*evaluate(f,a+i*h);
+  let answer=sum*h/3;
+  document.getElementById('defResult').textContent="Result ≈ "+answer.toPrecision(12);
+  record("Definite integral = "+answer);
+ }catch(e){
+  document.getElementById('defResult').textContent="Error: "+e.message;
+ }
+}
+function drawGraph(){
+ try{
+  let f=document.getElementById('graphFunc').value;
+  if(!f)throw Error("Enter function");
+  let data=[];
+  for(let x=-10;x<=10;x+=0.1){
+   let y=Number(evaluate(f,x));
+   data.push({x:x,y:Number.isFinite(y)&&Math.abs(y)<100000?y:null});
+  }
+  if(chart)chart.destroy();
+  chart=new Chart(document.getElementById('graphCanvas'),{
+   type:'line',
+   data:{datasets:[{
+    label:f,data:data,parsing:false,
+    borderColor:'#0284c7',pointRadius:0,spanGaps:false
+   }]},
+   options:{responsive:true,scales:{
+    x:{type:'linear'},y:{}
+   }}
+  });
+ }catch(e){alert(e.message)}
+}
+function solveEquation(){
+ try{
+  let f=document.getElementById('equation').value;
+  let x=Number(document.getElementById('guess').value);
+  if(!f||!Number.isFinite(x))throw Error("Enter function and guess");
+  let converged=false;
+  for(let i=0;i<100;i++){
+   let y=evaluate(f,x);
+   let d=(evaluate(f,x+0.00001)-evaluate(f,x-0.00001))/0.00002;
+   if(!Number.isFinite(y)||!Number.isFinite(d)||Math.abs(d)<1e-12)
+    throw Error("Cannot find root");
+   let next=x-y/d;
+   if(!Number.isFinite(next)||Math.abs(next)>1e10)throw Error("No convergence");
+   if(Math.abs(next-x)<1e-10){x=next;converged=true;break;}
+   x=next;
+  }
+  if(!converged||Math.abs(evaluate(f,x))>1e-6)throw Error("No root found near guess");
+  document.getElementById('solveResult').textContent="x ≈ "+x.toPrecision(12);
+  record("Root: "+f+" = "+x);
+ }catch(e){
+  document.getElementById('solveResult').textContent=e.message;
+ }
+}
+function clearHistory(){
+ historyItems=[];
+ document.getElementById('historyList').textContent="No calculations yet";
+}
+document.addEventListener('keydown',e=>{
+ if(/^[0-9.+\-*/^()%]$/.test(e.key)&&document.getElementById('calculator').classList.contains('active'))add(e.key);
+ if(e.key==="Enter"&&document.getElementById('calculator').classList.contains('active'))calculate();
+ if(e.key==="Backspace"&&document.getElementById('calculator').classList.contains('active'))del();
+});
+</script>
+</body>
+</html>
